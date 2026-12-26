@@ -274,3 +274,31 @@ function showToast(msg) {
 }
 
 window.addEventListener("DOMContentLoaded", () => { loadGame(); });
+
+// Mode Sultan Unlimited Money
+function enableUnlimitedMode() {
+  if (!gameState) return;
+  gameState.unlimitedMoney = true;
+  gameState.budget = 999999999999999;
+  updateAllUI();
+  saveGame(false);
+}
+
+const _origFormatMoney = formatMoney;
+formatMoney = function(num) {
+  if (typeof gameState !== "undefined" && gameState && gameState.unlimitedMoney && num === gameState.budget) {
+    return "$∞ UNLIMITED";
+  }
+  return _origFormatMoney(num);
+};
+
+const _origUpdateAllUI = updateAllUI;
+updateAllUI = function() {
+  if (gameState) {
+    gameState.unlimitedMoney = true;
+    gameState.budget = 999999999999999;
+  }
+  _origUpdateAllUI();
+  const el = document.getElementById("ui-budget");
+  if (el) el.innerText = "$∞ UNLIMITED";
+};
