@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FM Sultan Pro</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Layar Setup Awal Klub (Muncul jika belum ada Save) -->
+  <div id="setup-screen" class="modal-overlay">
+    <div class="setup-card">
+      <h1>⚽ FM SULTAN PRO</h1>
+      <p>Bangun Dinasti Sepak Bola Tanpa Batas</p>
+      <div class="form-grid">
+        <div>
+          <label>Nama Klub Kamu</label>
+          <input type="text" id="input-club-name" value="Nusantara United FC" maxlength="24" />
+        </div>
+        <div>
+          <label>Nama Pelatih (Manajer)</label>
+          <input type="text" id="input-manager-name" value="Coach Sultan" maxlength="20" />
+        </div>
+        <div>
+          <label>Modal Awal Pemilik Klub</label>
+          <select id="input-budget">
+            <option value="500000000" selected>$500.000.000 (Sultan Standard)</option>
+            <option value="1500000000">$1.500.000.000 (Mega Triliuner)</option>
+            <option value="100000000">$100.000.000 (Tantangan Klub Kaya)</option>
+          </select>
+        </div>
+        <div>
+          <label>Warna Jersey Utama</label>
+          <input type="color" id="input-color" value="#10b981" />
+        </div>
+      </div>
+      <button class="btn-primary btn-lg" onclick="startNewCareer()">MULAI KARIER MANAJER</button>
+    </div>
+  </div>
+
+  <!-- Layout Utama Landscape -->
+  <div id="app-container" class="hidden">
+    <!-- Sidebar Navigasi Kiri -->
+    <aside class="sidebar">
+      <div class="club-brand">
+        <div id="club-badge" class="badge">FC</div>
+        <div>
+          <div id="ui-club-name" class="club-title">Nusantara United</div>
+          <div id="ui-season-week" class="sub-text">Musim 1 • Pekan 1</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">🏠 Markas Klub</button>
+        <button class="nav-btn" data-tab="squad" onclick="switchTab('squad')">👕 Skuad & Taktik</button>
+        <button class="nav-btn" data-tab="transfer" onclick="switchTab('transfer')">🔄 Bursa Transfer</button>
+        <button class="nav-btn" data-tab="match" onclick="switchTab('match')">⚽ Pertandingan</button>
+        <button class="nav-btn" data-tab="league" onclick="switchTab('league')">🏆 Kompetisi & Klasemen</button>
+        <button class="nav-btn" data-tab="facilities" onclick="switchTab('facilities')">🏟️ Stadion & Fasilitas</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-save" onclick="saveGame(true)">💾 Simpan Game</button>
+        <button class="btn-danger-sm" onclick="resetCareer()">Reset Karier</button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama Kanan -->
+    <main class="main-content">
+      <!-- Top Bar Keuangan & Lanjut Pekan -->
+      <header class="topbar">
+        <div class="finance-pills">
+          <div class="pill">
+            <span class="pill-label">Dana Transfer</span>
+            <span id="ui-budget" class="pill-val money">$500.0M</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">Gaji / Pekan</span>
+            <span id="ui-wage" class="pill-val">$1.2M</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">Rating Skuad</span>
+            <span id="ui-team-ovr" class="pill-val ovr">82 OVR</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">Posisi Liga</span>
+            <span id="ui-league-pos" class="pill-val">#1</span>
+          </div>
+        </div>
+        <button id="btn-next-match" class="btn-play-next" onclick="switchTab('match')">▶ MAIN LAGA BERIKUTNYA</button>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active">
+        <div class="grid-2">
+          <div class="card">
+            <h3>📅 Jadwal Pertandingan Berikutnya</h3>
+            <div id="ui-next-fixture" class="fixture-box"></div>
+          </div>
+          <div class="card">
+            <h3>📊 Ringkasan Keuangan & Klub</h3>
+            <div id="ui-club-summary" class="summary-list"></div>
+          </div>
+        </div>
+        <div class="card mt-12">
+          <h3>📰 Berita Klub & Aktivitas Bursa</h3>
+          <div id="ui-news-feed" class="news-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SKUAD & TAKTIK -->
+      <section id="tab-squad" class="tab-panel">
+        <div class="tactics-bar card">
+          <div>
+            <label>Formasi:</label>
+            <select id="select-formation" onchange="updateTactics()">
+              <option value="4-3-3">4-3-3 Attacking</option>
+              <option value="4-2-3-1">4-2-3-1 Modern</option>
+              <option value="4-4-2">4-4-2 Classic</option>
+              <option value="3-5-2">3-5-2 Wingback</option>
+            </select>
+          </div>
+          <div>
+            <label>Gaya Main:</label>
+            <select id="select-style" onchange="updateTactics()">
+              <option value="gegenpress">Gegenpressing (Tekan Tinggi)</option>
+              <option value="tikitaka">Tiki-Taka (Penguasaan Bola)</option>
+              <option value="counter">Counter Attack (Serangan Balik)</option>
+              <option value="parkbus">Parkir Bus (Bertahan Total)</option>
+            </select>
+          </div>
+          <div>
+            <label>Mentalitas:</label>
+            <select id="select-mentality" onchange="updateTactics()">
+              <option value="attacking">Sangat Menyerang</option>
+              <option value="balanced" selected>Seimbang</option>
+              <option value="defensive">Bertahan</option>
+            </select>
+          </div>
+          <button class="btn-secondary" onclick="autoPickXI()">⚡ Pilih Starting XI Terbaik</button>
+          <button class="btn-secondary" onclick="restSquad()">💉 Pemulihan Stamina ($2M)</button>
+        </div>
+
+        <div class="card mt-12 table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Nama Pemain</th>
+                <th>Pos</th>
+                <th>Usia</th>
+                <th>OVR / POT</th>
+                <th>Atribut Kunci (PAC/SHO/PAS/DRI/DEF/PHY)</th>
+                <th>Stamina</th>
+                <th>Morale</th>
+                <th>Gaji/Pekan</th>
+                <th>Nilai Pasar</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ui-squad-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: BURSA TRANSFER (Bagan Jual-Beli + Refresh) -->
+      <section id="tab-transfer" class="tab-panel">
+        <div class="subtabs">
+          <button class="subtab-btn active" onclick="switchTransferSubtab('market', this)">🛒 Bursa Pemain Masuk (Refresh)</button>
+          <button class="subtab-btn" onclick="switchTransferSubtab('sell', this)">💰 Jual Pemain & Tawaran Masuk (<span id="incoming-count">0</span>)</button>
+          <button class="subtab-btn" onclick="switchTransferSubtab('deals', this)">🤝 Ruang Negosiasi Aktif (<span id="active-deals-count">0</span>)</button>
+          <button class="subtab-btn" onclick="switchTransferSubtab('history', this)">📜 Riwayat Transfer</button>
+        </div>
+
+        <!-- Subtab 3A: Market Masuk -->
+        <div id="tf-sub-market" class="tf-subpanel active">
+          <div class="filter-bar card">
+            <input type="text" id="tf-search" placeholder="Cari nama pemain / klub..." oninput="renderTransferMarket()" />
+            <select id="tf-pos-filter" onchange="renderTransferMarket()">
+              <option value="ALL">Semua Posisi</option>
+              <option value="GK">GK (Kiper)</option>
+              <option value="DEF">DEF (Bek)</option>
+              <option value="MID">MID (Gelandang)</option>
+              <option value="FWD">FWD (Penyerang)</option>
+            </select>
+            <select id="tf-tier-filter" onchange="renderTransferMarket()">
+              <option value="ALL">Semua Kualitas</option>
+              <option value="GALACTICO">Galactico (88+ OVR)</option>
+              <option value="STAR">Bintang (80-87 OVR)</option>
+              <option value="WONDERKID">Wonderkid (Usia &lt; 21, POT 85+)</option>
+            </select>
+            <button class="btn-refresh" onclick="refreshTransferMarket(true)">🔄 Refresh Bursa Pemain</button>
+          </div>
+          <div id="ui-market-grid" class="market-grid mt-12"></div>
+        </div>
+
+        <!-- Subtab 3B: Jual Pemain -->
+        <div id="tf-sub-sell" class="tf-subpanel">
+          <div class="card mb-12">
+            <h3>📩 Tawaran Masuk dari Klub Lain</h3>
+            <div id="ui-incoming-bids" class="market-grid mt-8"></div>
+          </div>
+          <div class="card table-wrap">
+            <h3>📋 Daftar Pemain Klub (Atur Jual / Tawarkan ke Pasar)</h3>
+            <table class="data-table mt-8">
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Pos</th>
+                  <th>Usia</th>
+                  <th>OVR/POT</th>
+                  <th>Nilai Pasar</th>
+                  <th>Status Jual</th>
+                  <th>Opsi Penjualan</th>
+                </tr>
+              </thead>
+              <tbody id="ui-sell-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Subtab 3C: Ruang Negosiasi -->
+        <div id="tf-sub-deals" class="tf-subpanel">
+          <div id="ui-deals-list" class="market-grid"></div>
+        </div>
+
+        <!-- Subtab 3D: Riwayat -->
+        <div id="tf-sub-history" class="tf-subpanel">
+          <div class="card table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pekan</th>
+                  <th>Tipe</th>
+                  <th>Pemain</th>
+                  <th>Klub Lawan</th>
+                  <th>Nilai Deal</th>
+                  <th>Klausul / Gaji</th>
+                </tr>
+              </thead>
+              <tbody id="ui-history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PERTANDINGAN 2D LIVE -->
+      <section id="tab-match" class="tab-panel">
+        <div class="match-header card">
+          <div class="team-score-box">
+            <span id="m-home-name">Nusantara United</span>
+            <strong id="m-home-score">0</strong>
+          </div>
+          <div class="match-clock-box">
+            <div id="m-clock" class="clock">00'</div>
+            <div id="m-status" class="sub-text">Siap Kick-Off</div>
+          </div>
+          <div class="team-score-box">
+            <strong id="m-away-score">0</strong>
+            <span id="m-away-name">Lawan FC</span>
+          </div>
+        </div>
+
+        <div class="match-arena mt-12">
+          <div class="pitch-container card">
+            <canvas id="pitch-canvas" width="620" height="360"></canvas>
+            <div class="match-controls">
+              <button id="btn-kickoff" class="btn-primary" onclick="startLiveMatch()">⚽ Kick Off</button>
+              <button class="btn-secondary" onclick="setMatchSpeed(1)">1x</button>
+              <button class="btn-secondary" onclick="setMatchSpeed(2)">2x</button>
+              <button class="btn-secondary" onclick="setMatchSpeed(5)">5x Cepat</button>
+              <button class="btn-secondary" onclick="shoutInstruction('attack')">🔥 Serang Total!</button>
+              <button class="btn-secondary" onclick="shoutInstruction('defend')">🛡️ Tahan Skor!</button>
+            </div>
+          </div>
+          <div class="commentary-box card">
+            <h3>🎙️ Jalannya Pertandingan & Statistik</h3>
+            <div id="m-stats" class="match-stats-bar">Penguasaan: 50% - 50% | Tembakan: 0 - 0</div>
+            <div id="m-commentary" class="commentary-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: KOMPETISI & KLASEMEN -->
+      <section id="tab-league" class="tab-panel">
+        <div class="grid-2-wide">
+          <div class="card table-wrap">
+            <h3>🏆 Klasemen Liga Sultan Divisi Utama</h3>
+            <table class="data-table mt-8">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Klub</th>
+                  <th>M</th>
+                  <th>W</th>
+                  <th>D</th>
+                  <th>L</th>
+                  <th>GM</th>
+                  <th>GK</th>
+                  <th>SG</th>
+                  <th>Poin</th>
+                </tr>
+              </thead>
+              <tbody id="ui-standings-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>👟 Top Skor Liga</h3>
+            <div id="ui-topscorers" class="summary-list mt-8"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: STADION & FASILITAS -->
+      <section id="tab-facilities" class="tab-panel">
+        <div id="ui-facilities-grid" class="market-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Detail Pemain & Ruang Deal-Dealan -->
+  <div id="player-modal" class="modal-overlay hidden">
+    <div class="modal-card" id="player-modal-content"></div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/database.js"></script>
+  <script src="js/transfer.js"></script>
+  <script src="js/match.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
