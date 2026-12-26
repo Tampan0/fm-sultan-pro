@@ -19,11 +19,13 @@ jobs:
 
       - name: Build & Sign APK
         run: |
-          BUILD_TOOLS="$ANDROID_HOME/build-tools/33.0.2"
-          PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          PLATFORM=$(ls "$ANDROID_HOME/platforms/"*/android.jar | sort -V | tail -n 1)
+          echo "Using BUILD_TOOLS=$BUILD_TOOLS"
+          echo "Using PLATFORM=$PLATFORM"
           mkdir -p build/gen build/obj build/dex
 
-          $BUILD_TOOLS/aapt package -f -m -J build/gen \
+          "$BUILD_TOOLS/aapt" package -f -m -J build/gen \
             -M AndroidManifest.xml \
             -A assets \
             -I "$PLATFORM"
@@ -32,11 +34,11 @@ jobs:
             -d build/obj \
             $(find src build/gen -name "*.java")
 
-          $BUILD_TOOLS/d8 --lib "$PLATFORM" \
+          "$BUILD_TOOLS/d8" --lib "$PLATFORM" \
             --output build/dex \
             $(find build/obj -name "*.class")
 
-          $BUILD_TOOLS/aapt package -f \
+          "$BUILD_TOOLS/aapt" package -f \
             -M AndroidManifest.xml \
             -A assets \
             -I "$PLATFORM" \
@@ -44,14 +46,14 @@ jobs:
 
           cd build/dex && zip -r ../unaligned.apk classes.dex && cd ../..
 
-          $BUILD_TOOLS/zipalign -f 4 build/unaligned.apk build/aligned.apk
+          "$BUILD_TOOLS/zipalign" -f 4 build/unaligned.apk build/aligned.apk
 
           keytool -genkeypair -v -keystore build/debug.keystore \
             -alias fmsultan -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass android -keypass android \
             -dname "CN=FMSultan, OU=Dev, O=Sultan, L=ID, S=ID, C=ID"
 
-          $BUILD_TOOLS/apksigner sign --ks build/debug.keystore \
+          "$BUILD_TOOLS/apksigner" sign --ks build/debug.keystore \
             --ks-pass pass:android --key-pass pass:android \
             --out FMSultanPro.apk build/aligned.apk
 
